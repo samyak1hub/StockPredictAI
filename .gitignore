@@ -1,0 +1,52 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Private databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Generated reports
+reports/
+*.pdf
+
+# Backup files
+*backup*.py
+app_v6.py
+*.bak
+
+# Environment variables and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Jupyter Notebook cache
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Model download cache
+.cache/
+huggingface/

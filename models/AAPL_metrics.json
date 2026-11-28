@@ -1,0 +1,8 @@
+{
+    "ticker": "AAPL",
+    "lstm_rmse": 4.253249906775769,
+    "baseline_rmse": 4.269356491649015,
+    "improvement": 0.3772602476450611,
+    "sequence_length": 60,
+    "data_end": "2026-11-27"
+}

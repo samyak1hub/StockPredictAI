@@ -1,0 +1,8 @@
+{
+    "ticker": "INFY.NS",
+    "lstm_rmse": 22.729675229934713,
+    "baseline_rmse": 22.685968032687924,
+    "improvement": -0.19266181272851976,
+    "sequence_length": 60,
+    "data_end": "2026-11-27"
+}

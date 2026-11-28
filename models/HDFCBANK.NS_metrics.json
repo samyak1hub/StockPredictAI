@@ -1,0 +1,8 @@
+{
+    "ticker": "HDFCBANK.NS",
+    "lstm_rmse": 10.64495497008462,
+    "baseline_rmse": 10.612644085044112,
+    "improvement": -0.3044565028430883,
+    "sequence_length": 60,
+    "data_end": "2026-11-27"
+}

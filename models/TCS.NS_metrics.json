@@ -1,0 +1,8 @@
+{
+    "ticker": "TCS.NS",
+    "lstm_rmse": 43.42882637501591,
+    "baseline_rmse": 43.369651730291764,
+    "improvement": -0.13644251766682727,
+    "sequence_length": 60,
+    "data_end": "2026-11-27"
+}

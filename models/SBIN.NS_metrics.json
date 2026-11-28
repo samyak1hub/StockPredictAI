@@ -1,0 +1,8 @@
+{
+    "ticker": "SBIN.NS",
+    "lstm_rmse": 13.78933931007177,
+    "baseline_rmse": 13.816083480716554,
+    "improvement": 0.1935727348644925,
+    "sequence_length": 60,
+    "data_end": "2026-11-27"
+}

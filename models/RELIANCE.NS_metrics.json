@@ -1,0 +1,8 @@
+{
+    "ticker": "RELIANCE.NS",
+    "lstm_rmse": 18.51981742110478,
+    "baseline_rmse": 18.492575160263648,
+    "improvement": -0.14731458763876526,
+    "sequence_length": 60,
+    "data_end": "2026-11-27"
+}
