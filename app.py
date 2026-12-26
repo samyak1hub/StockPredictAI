@@ -59,50 +59,287 @@ MODEL_DIR = os.path.join(BASE_DIR, "models")
 
 st.markdown("""
 <style>
+/* Swiss editorial system: legibility, alignment and a single action accent. */
+:root {
+    --swiss-paper: #ffffff;
+    --swiss-ink: #171717;
+    --swiss-muted: #5d5d5d;
+    --swiss-surface: #f4f4f2;
+    --swiss-line: #d1d1ce;
+    --swiss-accent: #e30613;
+    --swiss-action: #c90814;
+    --swiss-font: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
 
 .stApp {
-    background-color: #0b1120;
-    color: #f8fafc;
+    background: var(--swiss-paper);
+    color: var(--swiss-ink);
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 1600px;
+    padding: 3rem clamp(1.25rem, 3.5vw, 4rem) 3rem;
 }
 
 [data-testid="stSidebar"] {
-    background-color: #111827;
+    background: var(--swiss-surface);
+    border-right: 1px solid var(--swiss-line);
+}
+
+[data-testid="stSidebarContent"] {
+    padding-top: 0.5rem;
+}
+
+[data-testid="stDecoration"] {
+    background: var(--swiss-accent);
+}
+
+.stApp h1, .stApp h2, .stApp h3, .stApp p,
+[data-testid="stMetricValue"], [data-testid="stMetricLabel"],
+[data-testid="stMetricDelta"], [data-baseweb="tab"] {
+    font-family: var(--swiss-font);
+}
+
+.stApp h1 {
+    font-size: clamp(2.7rem, 4.5vw, 4.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.065em;
+    font-weight: 700;
+    padding: 0;
+}
+
+.stApp h2, .stApp h3 {
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.stApp h2 { font-size: clamp(1.65rem, 2.7vw, 2.35rem); }
+.stApp h3 { font-size: clamp(1.25rem, 1.8vw, 1.6rem); }
+
+[data-testid="stSidebar"] h1 {
+    font-size: 1.85rem;
+    line-height: 1.05;
+}
+
+[data-testid="stSidebar"] h2 {
+    font-size: 1.2rem;
+    letter-spacing: -0.035em;
+}
+
+[data-testid="stCaptionContainer"] { opacity: 1 !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+    color: var(--swiss-muted) !important;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+[data-testid="stWidgetLabel"] p {
+    font-weight: 600;
+    font-size: 0.875rem;
 }
 
 [data-testid="stMetric"] {
-    background-color: #172033;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #334155;
+    background: var(--swiss-paper);
+    border-top: 2px solid var(--swiss-ink);
+    padding: 0.8rem 0.25rem 1rem 0;
+    border-radius: 0;
+    min-width: 0;
 }
 
-[data-testid="stMetricValue"] {
-    font-size: 27px;
-    font-weight: bold;
-}
-
-.stButton > button {
-    background-color: #2563eb;
-    color: white;
-    border-radius: 8px;
-    border: none;
-    font-weight: bold;
-    padding: 10px 20px;
-}
-
-.stButton > button:hover {
-    background-color: #1d4ed8;
-    color: white;
-}
-
-.stTabs [data-baseweb="tab-list"] {
-    gap: 8px;
-}
-
-.stTabs [data-baseweb="tab"] {
+[data-testid="stMetricLabel"] {
+    color: var(--swiss-muted);
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
+[data-testid="stMetricValue"] {
+    font-size: clamp(1.35rem, 2.3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+}
+
+[data-testid="stMetricValue"] > div {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+}
+
+.st-key-market_snapshot {
+    border-top: 5px solid var(--swiss-ink);
+    padding-top: 1rem;
+    margin-top: 0.45rem;
+}
+
+.st-key-market_snapshot [data-testid="stMetric"] {
+    border-top: 0;
+    padding-top: 0.15rem;
+}
+
+.st-key-market_snapshot [data-testid="stColumn"]:first-child
+[data-testid="stMetricValue"] {
+    font-size: clamp(2.65rem, 5.1vw, 5rem);
+    line-height: 0.97;
+}
+
+[data-testid="stButton"] button,
+[data-testid="stFormSubmitButton"] button,
+[data-testid="stDownloadButton"] button {
+    font-family: var(--swiss-font);
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--swiss-ink);
+    border-radius: 0;
+    background: var(--swiss-ink);
+    color: white;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+[data-testid="stButton"] button:hover,
+[data-testid="stFormSubmitButton"] button:hover,
+[data-testid="stDownloadButton"] button:hover {
+    background: var(--swiss-action);
+    border-color: var(--swiss-action);
+    color: white;
+}
+
+[data-testid="stButton"] button[kind="primary"],
+[data-testid="stFormSubmitButton"] button[kind="primary"] {
+    background: var(--swiss-action);
+    border-color: var(--swiss-action);
+}
+
+[data-testid="stButton"] button:disabled,
+[data-testid="stFormSubmitButton"] button:disabled,
+[data-testid="stDownloadButton"] button:disabled {
+    background: var(--swiss-surface);
+    border-color: var(--swiss-line);
+    color: var(--swiss-muted);
+}
+
+[data-testid="stSidebar"] [data-testid="stButton"] button {
+    width: 100%;
+}
+
+button:focus-visible, a:focus-visible, [role="tab"]:focus-visible {
+    outline: 3px solid var(--swiss-action);
+    outline-offset: 3px;
+}
+
+[data-baseweb="select"] > div,
+[data-baseweb="input"], [data-baseweb="base-input"],
+[data-baseweb="textarea"], [data-baseweb="tag"],
+[data-testid="stForm"], [data-testid="stAlert"],
+[data-testid="stDataFrame"] {
+    border-radius: 0 !important;
+    box-shadow: none;
+}
+
+[data-baseweb="select"] > div,
+[data-baseweb="input"], [data-baseweb="base-input"] {
+    min-height: 44px;
+}
+
+[data-testid="stForm"] {
+    border: 1px solid var(--swiss-line);
+    border-top: 3px solid var(--swiss-ink);
+    padding: 1.25rem;
+}
+
+[role="tablist"] {
+    gap: 0;
+    border-bottom: 2px solid var(--swiss-ink);
+    padding-bottom: 0;
+}
+
+[role="tab"] {
+    padding: 0.75rem 1rem;
+    min-height: 48px;
+    font-weight: 600;
+    color: var(--swiss-muted);
+    border-radius: 0;
+}
+
+[role="tab"][aria-selected="true"] {
+    color: var(--swiss-action);
+    background: var(--swiss-surface);
+}
+
+[role="tab"] p {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+[role="tabpanel"] {
+    padding-top: 1.2rem;
+}
+
+[data-testid="stPlotlyChart"] {
+    border-top: 1px solid var(--swiss-line);
+    padding-top: 0.5rem;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--swiss-line);
+}
+
+.stApp hr { border-color: var(--swiss-line); }
+[data-testid="stSidebar"] hr { margin: 0.75rem 0; }
+[data-testid="stSidebar"] [data-testid="stButton"] { width: 100%; }
+[data-testid="stSidebar"] [data-testid="stButton"] button { width: 100% !important; }
+[data-testid="stAlertContainer"] { border-radius: 0 !important; }
+[data-testid="stCaptionContainer"] span { color: var(--swiss-muted) !important; }
+
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 3rem 1rem 2rem;
+    }
+    .stApp h1 { font-size: clamp(2.4rem, 11vw, 3.3rem); }
+    .st-key-market_snapshot { border-top-width: 4px; padding-top: 0.65rem; }
+    .st-key-market_snapshot [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
+        align-items: start;
+    }
+    .st-key-market_snapshot [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .st-key-market_snapshot [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+        grid-column: 1 / -1;
+    }
+    .st-key-market_snapshot [data-testid="stMetric"] {
+        padding: 0.2rem 0 0.3rem;
+    }
+    .st-key-market_snapshot [data-testid="stMetricValue"] {
+        font-size: clamp(1rem, 4.1vw, 1.35rem);
+    }
+    .st-key-market_snapshot [data-testid="stMetricLabel"] p {
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+    .st-key-market_snapshot [data-testid="stColumn"]:first-child
+    [data-testid="stMetricValue"] { font-size: 3.2rem; }
+    [data-testid="stMetricValue"] { font-size: 1.65rem; }
+    [role="tab"] {
+        padding: 0.7rem 0.8rem;
+    }
+    [data-testid="stForm"] { padding: 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stButton"] button,
+    [data-testid="stFormSubmitButton"] button,
+    [data-testid="stDownloadButton"] button {
+        transition: none;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -173,11 +410,14 @@ markets = {
 # SIDEBAR
 # ==========================================
 
-st.sidebar.title("📈 StockPredict AI")
+st.sidebar.title("StockPredict AI")
 
 st.sidebar.caption(
-    "Version 6.0 | Personal Investment Dashboard"
+    "Version 6.0 · Market research"
 )
+
+st.sidebar.divider()
+st.sidebar.subheader("Market filters")
 
 market = st.sidebar.selectbox(
     "Select Market",
@@ -228,7 +468,7 @@ if st.sidebar.button("Refresh Market Data"):
 
 st.sidebar.divider()
 
-st.sidebar.info(
+st.sidebar.caption(
     "Powered by PyTorch LSTM, FinBERT, "
     "VADER and Financial Analytics."
 )
@@ -238,17 +478,39 @@ st.sidebar.info(
 # HELPER FUNCTIONS
 # ==========================================
 
-def show_chart(fig):
-
+def show_chart(fig, *, key=None):
+    """Apply a consistent light chart theme without changing the underlying data."""
     fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="#0b1120",
-        plot_bgcolor="#111827"
+        template="plotly_white",
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font=dict(family="Helvetica Neue, Arial, sans-serif", color="#171717", size=13),
+        colorway=["#171717", "#e30613", "#737373", "#a3a3a3", "#595959", "#b45353"],
+        title_font=dict(size=19, color="#171717"),
+        margin=dict(l=12, r=16, t=52 if fig.layout.title.text else 20, b=68),
+        legend=dict(orientation="h", x=0, y=-0.18, xanchor="left", yanchor="top"),
+        hoverlabel=dict(bgcolor="#171717", font_color="#ffffff", bordercolor="#171717"),
+        autosize=True,
+    )
+
+    fig.update_xaxes(
+        gridcolor="#ededeb", linecolor="#171717", showline=True,
+        zerolinecolor="#d1d1ce", automargin=True,
+    )
+    fig.update_yaxes(
+        gridcolor="#ededeb", linecolor="#171717", showline=True,
+        zerolinecolor="#d1d1ce", automargin=True,
+    )
+    fig.update_traces(
+        increasing_line_color="#18764a", decreasing_line_color="#c90814",
+        selector=dict(type="candlestick"),
     )
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        use_container_width=True,
+        theme=None,
+        key=key,
     )
 
 
@@ -469,14 +731,13 @@ def predict_stock(ticker):
 # MAIN DASHBOARD
 # ==========================================
 
-st.title("📈 StockPredict AI 6.0")
+st.title("StockPredict AI")
 
 st.caption(
-    "AI Forecasting | Deep Learning | NLP | "
-    "Financial Analytics | Portfolio Management"
+    "Stock research, AI forecasts and portfolio analytics"
 )
 
-st.subheader(f"{company} ({ticker})")
+st.subheader(f"{company} / {ticker}")
 
 try:
 
@@ -513,35 +774,35 @@ data["EMA50"] = (
     ).mean()
 )
 
-a, b, c, d = st.columns(4)
+with st.container(key="market_snapshot"):
+    a, b, c, d = st.columns([2, 1, 1, 1], vertical_alignment="bottom")
 
-a.metric(
-    "Latest Closing Price",
-    f"{currency}{latest:,.2f}",
-    f"{daily_change:.2f}%"
-)
+    a.metric(
+        "Latest Closing Price",
+        f"{currency}{latest:,.2f}",
+        f"{daily_change:.2f}%"
+    )
 
-b.metric(
-    "Period High",
-    f"{currency}{data['High'].max():,.2f}"
-)
+    b.metric(
+        "Period High",
+        f"{currency}{data['High'].max():,.2f}"
+    )
 
-c.metric(
-    "Period Low",
-    f"{currency}{data['Low'].min():,.2f}"
-)
+    c.metric(
+        "Period Low",
+        f"{currency}{data['Low'].min():,.2f}"
+    )
 
-d.metric(
-    "Trading Volume",
-    f"{data['Volume'].iloc[-1]:,.0f}"
-)
+    d.metric(
+        "Trading Volume",
+        f"{data['Volume'].iloc[-1]:,.0f}"
+    )
 
-st.caption(
-    f"Latest available data: "
-    f"{data.index[-1].date()} | "
-    "Market data may be delayed."
-)
-
+    st.caption(
+        f"Latest available data: "
+        f"{data.index[-1].date()} | "
+        "Market data may be delayed."
+    )
 
 # ==========================================
 # WEBSITE TABS
@@ -567,9 +828,9 @@ tabs = st.tabs([
 
     "Risk Analysis",
 
-    "Portfolio Tracker",
+    "Portfolio Simulator",
     "Personal Watchlist",
-    "Actual Portfolio Tracker",
+    "Portfolio Holdings",
     "Stock Price Alerts",
     "Market Gainers & Losers",
     "PDF Report Downloads"
@@ -616,7 +877,7 @@ with tabs[0]:
             name="Closing Price",
 
             line=dict(
-                color="#38bdf8",
+                color="#171717",
                 width=2
             )
 
@@ -632,7 +893,7 @@ with tabs[0]:
 
             name="SMA 20",
 
-            line=dict(color="#f59e0b")
+            line=dict(color="#737373", dash="dash")
 
         ))
 
@@ -646,7 +907,7 @@ with tabs[0]:
 
             name="EMA 50",
 
-            line=dict(color="#a78bfa")
+            line=dict(color="#c90814", dash="dot")
 
         ))
 
@@ -674,7 +935,7 @@ with tabs[0]:
 
         y=data["Volume"],
 
-        marker_color="#38bdf8",
+        marker_color="#171717",
 
         name="Volume"
 
@@ -695,7 +956,7 @@ with tabs[1]:
 
     if model_available(ticker):
 
-        if st.button("Generate AI Prediction"):
+        if st.button("Generate AI Prediction", type="primary"):
 
             try:
 
@@ -759,9 +1020,9 @@ with tabs[1]:
                 ],
 
                 marker_color=[
-                    "#64748b",
-                    "#38bdf8",
-                    "#a78bfa"
+                    "#737373",
+                    "#171717",
+                    "#c90814"
                 ]
 
             ))
@@ -926,7 +1187,7 @@ with tabs[2]:
 
         name="RSI",
 
-        line=dict(color="#a78bfa")
+        line=dict(color="#c90814")
 
     ))
 
@@ -1037,7 +1298,7 @@ with tabs[3]:
 
     news_signature = (ticker, engine)
 
-    if st.button("Analyze Latest News"):
+    if st.button("Analyze Latest News", type="primary"):
 
         try:
 
@@ -1137,9 +1398,9 @@ with tabs[3]:
 
                 marker=dict(
                     colors=[
-                        "#22c55e",
-                        "#ef4444",
-                        "#94a3b8"
+                        "#18764a",
+                        "#c90814",
+                        "#a3a3a3"
                     ]
                 )
 
@@ -1413,9 +1674,9 @@ with tabs[4]:
             color="Improvement (%)",
 
             color_continuous_scale=[
-                "#ef4444",
-                "#94a3b8",
-                "#22c55e"
+                "#c90814",
+                "#a3a3a3",
+                "#18764a"
             ],
 
             color_continuous_midpoint=0,
@@ -1495,7 +1756,7 @@ with tabs[6]:
             duration
         )
 
-        if st.button("Generate Future Forecast"):
+        if st.button("Generate Future Forecast", type="primary"):
 
             try:
 
@@ -1595,7 +1856,7 @@ with tabs[6]:
                 name="Historical Price",
 
                 line=dict(
-                    color="#38bdf8",
+                    color="#171717",
                     width=2
                 )
 
@@ -1625,7 +1886,7 @@ with tabs[6]:
 
                 line=dict(
 
-                    color="#22c55e",
+                    color="#18764a",
 
                     width=3,
 
@@ -1645,7 +1906,7 @@ with tabs[6]:
 
                 line=dict(
 
-                    color="#a78bfa",
+                    color="#c90814",
 
                     dash="dot"
 
@@ -1701,7 +1962,7 @@ with tabs[6]:
             "Historical Forecast Evaluation"
         )
 
-        if st.button("Evaluate Forecast Performance"):
+        if st.button("Evaluate Forecast Performance", type="primary"):
 
             try:
 
@@ -1934,7 +2195,7 @@ with tabs[7]:
 
     )
 
-    if st.button("Compare Stocks"):
+    if st.button("Compare Stocks", type="primary"):
 
         if len(selected) < 2:
 
@@ -2070,9 +2331,9 @@ with tabs[7]:
             color="Total Return (%)",
 
             color_continuous_scale=[
-                "#ef4444",
-                "#94a3b8",
-                "#22c55e"
+                "#c90814",
+                "#a3a3a3",
+                "#18764a"
             ],
 
             color_continuous_midpoint=0,
@@ -2149,7 +2410,7 @@ with tabs[8]:
 
     )
 
-    if st.button("Analyze Stock Risk"):
+    if st.button("Analyze Stock Risk", type="primary"):
 
         try:
 
@@ -2279,7 +2540,7 @@ with tabs[8]:
 
             name="Drawdown",
 
-            line=dict(color="#ef4444")
+            line=dict(color="#c90814")
 
         ))
 
@@ -2309,7 +2570,7 @@ with tabs[8]:
 
             nbinsx=50,
 
-            marker_color="#38bdf8"
+            marker_color="#171717"
 
         ))
 
@@ -2511,7 +2772,7 @@ with tabs[9]:
 
     )
 
-    if st.button("Analyze Portfolio"):
+    if st.button("Analyze Portfolio", type="primary"):
 
         if not portfolio_stocks:
 
@@ -2623,7 +2884,7 @@ with tabs[9]:
 
             line=dict(
 
-                color="#22c55e",
+                color="#18764a",
 
                 width=3
 
@@ -2641,7 +2902,7 @@ with tabs[9]:
 
             line=dict(
 
-                color="#a78bfa",
+                color="#c90814",
 
                 dash="dash"
 
@@ -2791,7 +3052,7 @@ with tabs[9]:
 
     )
 
-    if st.button("Calculate Investment Returns"):
+    if st.button("Calculate Investment Returns", type="primary"):
 
         try:
 
@@ -2916,7 +3177,7 @@ with tabs[11]:
         qty = st.number_input('Quantity', min_value=0.0001, value=1.0, format='%.4f')
         cost = st.number_input(f'Purchase price ({currency})', min_value=0.01, value=100.0)
         bought = st.date_input('Purchase date', value=date.today(), max_value=date.today())
-        if st.form_submit_button('Save holding'):
+        if st.form_submit_button('Save holding', type="primary"):
             v6_action(add_holding, ticker, company, market, qty, cost, bought)
     holdings = get_portfolio_overview()
     if holdings.empty:
@@ -2938,7 +3199,7 @@ with tabs[11]:
         if not allocation.empty:
             for unit, group in allocation.groupby('Currency'):
                 fig = px.pie(group, names='Company', values='Current Value', title=f'{unit} allocation', hole=0.45)
-                st.plotly_chart(fig, use_container_width=True, key=f'v6_allocation_{unit}')
+                show_chart(fig, key=f'v6_allocation_{unit}')
         download_csv('Download Actual Holdings CSV', holdings, 'actual_holdings.csv')
         ids = holdings['Holding ID'].tolist()
         chosen = st.selectbox('Manage holding ID', ids, key='v6_holding_select')
@@ -2959,7 +3220,7 @@ with tabs[12]:
         st.write(f'Create alert for {company} ({ticker})')
         target = st.number_input(f'Target price ({currency})', min_value=0.01, value=100.0)
         condition = st.radio('Trigger condition (inclusive)', ['Above', 'Below'], horizontal=True)
-        if st.form_submit_button('Save price alert'):
+        if st.form_submit_button('Save price alert', type="primary"):
             v6_action(add_price_alert, ticker, company, target, condition)
     if st.button('Check alerts', key='v6_check_alerts'):
         try:
@@ -3021,7 +3282,7 @@ with tabs[13]:
         chart_data = overview.loc[changes.notna()].copy()
         if not chart_data.empty:
             chart_data['Direction'] = np.where(chart_data['Change (%)'] >= 0, 'Nonnegative', 'Negative')
-            show_chart(px.bar(chart_data, x='Company', y='Change (%)', color='Direction', color_discrete_map={'Nonnegative':'#22c55e','Negative':'#ef4444'}))
+            show_chart(px.bar(chart_data, x='Company', y='Change (%)', color='Direction', color_discrete_map={'Nonnegative':'#18764a','Negative':'#c90814'}))
         download_csv('Download Market CSV', overview, 'market_scan.csv')
 
 with tabs[14]:
@@ -3029,7 +3290,7 @@ with tabs[14]:
     st.caption('Generate a report snapshot, then download it. Stock report includes a prediction only if one has been generated for the selected stock.')
     report_type = st.selectbox('Report type', ['Stock analysis', 'Personal portfolio', 'Watchlist', 'Price alerts'], key='v6_report_type')
     report_signature = (report_type, ticker if report_type == 'Stock analysis' else None)
-    if st.button('Generate PDF report', key='v6_pdf_generate'):
+    if st.button('Generate PDF report', key='v6_pdf_generate', type="primary"):
         try:
             with st.spinner('Building PDF report...'):
                 if report_type == 'Stock analysis':
@@ -3070,3 +3331,4 @@ st.caption(
     "AI forecasts and historical simulations "
     "are not financial advice."
 )
+
