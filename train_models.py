@@ -1,5 +1,5 @@
 
-import os
+from pathlib import Path
 import copy
 import json
 import joblib
@@ -13,10 +13,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error
 from torch.utils.data import TensorDataset, DataLoader
 
-torch.manual_seed(42)
-np.random.seed(42)
-
-os.makedirs("models", exist_ok=True)
+MODEL_DIR = Path(__file__).resolve().parent / "models"
 
 # Companies to train
 
@@ -59,6 +56,9 @@ class AdvancedLSTM(nn.Module):
 def train_stock(ticker):
 
     print(f"\nTraining model for {ticker}")
+    torch.manual_seed(42)
+    np.random.seed(42)
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
     data = yf.download(
         ticker,
@@ -71,7 +71,10 @@ def train_stock(ticker):
         print("No data available")
         return
 
-    close = data["Close"].squeeze().dropna()
+    close = pd.to_numeric(data["Close"].squeeze(), errors="coerce")
+    close = close.replace([np.inf, -np.inf], np.nan).dropna()
+    close = close[close > 0].sort_index()
+    close = close[~close.index.duplicated(keep="last")]
 
     returns = np.log(
         close / close.shift(1)
@@ -242,12 +245,12 @@ def train_stock(ticker):
 
     torch.save(
         model.state_dict(),
-        f"models/{ticker}_model.pth"
+        MODEL_DIR / f"{ticker}_model.pth"
     )
 
     joblib.dump(
         scaler,
-        f"models/{ticker}_scaler.pkl"
+        MODEL_DIR / f"{ticker}_scaler.pkl"
     )
 
     metrics = {
@@ -256,11 +259,14 @@ def train_stock(ticker):
         "baseline_rmse": float(baseline_rmse),
         "improvement": float(improvement),
         "sequence_length": 60,
+        "train_end": str(returns.index[train_size - 1].date()),
+        "validation_end": str(returns.index[val_size - 1].date()),
+        "holdout_start": str(returns.index[val_size].date()),
         "data_end": str(close.index[-1].date())
     }
 
     with open(
-        f"models/{ticker}_metrics.json", "w"
+        MODEL_DIR / f"{ticker}_metrics.json", "w"
     ) as f:
 
         json.dump(metrics, f, indent=4)
@@ -273,7 +279,7 @@ def train_stock(ticker):
     })
 
     results.to_csv(
-        f"models/{ticker}_results.csv",
+        MODEL_DIR / f"{ticker}_results.csv",
         index=False
     )
 
@@ -283,14 +289,13 @@ def train_stock(ticker):
     print(f"Improvement: {improvement:.2f}%")
 
 
-# Train all companies
+# Train all companies only when explicitly invoked as a script.
 
-for ticker in tickers:
+if __name__ == "__main__":
+    for ticker in tickers:
+        try:
+            train_stock(ticker)
+        except Exception as e:
+            print(f"Error training {ticker}: {e}")
+    print("\nAll training tasks finished!")
 
-    try:
-        train_stock(ticker)
-
-    except Exception as e:
-        print(f"Error training {ticker}: {e}")
-
-print("\nAll training tasks finished!")

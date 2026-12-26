@@ -1,6 +1,7 @@
 
 
 import os
+import json
 import joblib
 import numpy as np
 import pandas as pd
@@ -8,6 +9,7 @@ import yfinance as yf
 import torch
 import torch.nn as nn
 import streamlit as st
+import pandas_market_calendars as mcal
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "models")
@@ -79,18 +81,32 @@ def get_forecast_data(ticker):
         ticker,
         period="1y",
         auto_adjust=True,
-        progress=False
+        progress=False,
+        threads=False,
+        timeout=30,
     )
 
-    if isinstance(data.columns, pd.MultiIndex):
+    if data.empty:
+        data = yf.Ticker(ticker).history(
+            period="1y", auto_adjust=True, timeout=30
+        )
 
+    if isinstance(data.columns, pd.MultiIndex):
         data.columns = data.columns.get_level_values(0)
 
-    if data.empty:
-
+    if data.empty or "Close" not in data.columns:
         raise ValueError("Historical data unavailable.")
 
-    return data["Close"].dropna()
+    close = pd.to_numeric(data["Close"], errors="coerce")
+    close = close.replace([np.inf, -np.inf], np.nan).dropna()
+    close = close[close > 0]
+    close.index = pd.to_datetime(close.index)
+    if close.index.tz is not None:
+        close.index = close.index.tz_localize(None)
+    close = close[~close.index.duplicated(keep="last")].sort_index()
+    if len(close) < 61:
+        raise ValueError("At least 61 valid closing prices are required.")
+    return close
 
 
 # Recursive forecasting
@@ -99,15 +115,17 @@ def recursive_prediction(
     model, scaler, recent_returns, current_price, days
 ):
 
-    sequence = scaler.transform(
-        np.asarray(recent_returns).reshape(-1, 1)
-    ).flatten()
+    values = np.asarray(recent_returns, dtype=float).reshape(-1)[-60:]
+    if len(values) < 60 or not np.isfinite(values).all():
+        raise ValueError("At least 60 finite returns are required.")
+    if not np.isfinite(current_price) or current_price <= 0:
+        raise ValueError("Current price must be positive and finite.")
+    if days not in (1, 7, 15, 30):
+        raise ValueError("Unsupported forecast duration.")
 
-    sequence = sequence[-60:].copy()
-
-    if len(sequence) < 60:
-
-        raise ValueError("At least 60 returns are required.")
+    sequence = scaler.transform(values.reshape(-1, 1)).flatten()
+    if not np.isfinite(sequence).all():
+        raise ValueError("Scaled returns must be finite.")
 
     predicted_prices = []
 
@@ -133,6 +151,8 @@ def recursive_prediction(
             )
 
             price = price * np.exp(predicted_return)
+            if not np.isfinite(price) or price <= 0:
+                raise ValueError("Model produced an invalid predicted price.")
 
             predicted_prices.append(price)
 
@@ -142,6 +162,40 @@ def recursive_prediction(
             )
 
     return np.asarray(predicted_prices)
+
+
+# Exchange-specific scheduled sessions for the supported NSE and Nasdaq stocks.
+def next_trading_sessions(ticker, last_date, days):
+    if days not in (1, 7, 15, 30):
+        raise ValueError("Unsupported forecast duration.")
+    calendar = mcal.get_calendar("NSE" if ticker.endswith(".NS") else "NASDAQ")
+    start = pd.Timestamp(last_date).date() + pd.Timedelta(days=1)
+    # Allow extra calendar days for weekends and holidays; never silently
+    # invent dates when the calendar cannot cover the requested horizon.
+    end = start + pd.Timedelta(days=days * 3 + 14)
+    sessions = calendar.valid_days(start_date=start, end_date=end)
+    if len(sessions) < days:
+        raise ValueError("Exchange calendar does not cover this forecast horizon.")
+    return sessions[:days].tz_localize(None)
+
+
+def evaluation_dates(ticker):
+    """Return the first held-out target and the complete saved dataset end."""
+    metrics_path = os.path.join(MODEL_DIR, f"{ticker}_metrics.json")
+    with open(metrics_path, encoding="utf-8") as file:
+        metadata = json.load(file)
+    data_end = pd.Timestamp(metadata["data_end"]).normalize()
+    if metadata.get("holdout_start"):
+        holdout_start = pd.Timestamp(metadata["holdout_start"]).normalize()
+    else:
+        # Original models did not store the split date in metadata.
+        # Their saved one-session test results identify the held-out dates.
+        results_path = os.path.join(MODEL_DIR, f"{ticker}_results.csv")
+        dates = pd.to_datetime(pd.read_csv(results_path, usecols=["Date"])["Date"])
+        holdout_start = dates.min().normalize()
+    if pd.isna(holdout_start) or pd.isna(data_end) or holdout_start > data_end:
+        raise ValueError("Invalid saved evaluation dates.")
+    return holdout_start, data_end
 
 
 # Generate future forecasts
@@ -170,12 +224,8 @@ def generate_forecast(ticker, days=7):
         days
     )
 
-    # Approximate future weekdays
-
-    future_dates = pd.bdate_range(
-        start=close.index[-1] + pd.Timedelta(days=1),
-        periods=days
-    )
+    # Scheduled exchange sessions, rather than all weekdays.
+    future_dates = next_trading_sessions(ticker, close.index[-1], days)
 
     forecast = pd.DataFrame({
         "Date": future_dates,
@@ -195,6 +245,9 @@ def generate_forecast(ticker, days=7):
 
 @st.cache_data(ttl=3600)
 def evaluate_forecast(ticker, days=7):
+    if days not in (1, 7, 15, 30):
+        raise ValueError("Unsupported forecast duration.")
+    holdout_start, data_end = evaluation_dates(ticker)
 
     model, scaler = load_forecast_model(ticker)
 
@@ -210,11 +263,12 @@ def evaluate_forecast(ticker, days=7):
 
     records = []
 
-    # Evaluate up to 60 recent forecast origins
-
+    # Evaluate up to 60 recent forecast origins, never before the saved
+    # held-out split (the training and model-selection periods are excluded).
     start = max(
         60,
-        len(prices) - days - 60
+        len(prices) - days - 60,
+        int(close.index.searchsorted(holdout_start, side="left")),
     )
 
     end = len(prices) - days
@@ -236,6 +290,7 @@ def evaluate_forecast(ticker, days=7):
         actual_price = prices[i + days]
 
         records.append({
+            "Forecast_Origin": close.index[i],
             "Forecast_Date": close.index[i + days],
             "Actual_Price": actual_price,
             "Predicted_Price": predicted[-1],
@@ -247,7 +302,7 @@ def evaluate_forecast(ticker, days=7):
     if results.empty:
 
         raise ValueError(
-            "Insufficient data for historical evaluation."
+            "Insufficient held-out data for historical evaluation."
         )
 
     lstm_error = (
@@ -283,7 +338,11 @@ def evaluate_forecast(ticker, days=7):
         "lstm_rmse": lstm_rmse,
         "baseline_rmse": baseline_rmse,
         "mae": mae,
-        "improvement": improvement
+        "improvement": improvement,
+        "first_origin": str(results["Forecast_Origin"].iloc[0].date()),
+        "last_origin": str(results["Forecast_Origin"].iloc[-1].date()),
+        "post_dataset_samples": int((results["Forecast_Origin"] >= data_end).sum()),
     }
 
     return results, metrics
+
