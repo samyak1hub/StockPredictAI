@@ -13,7 +13,7 @@ import plotly.express as px
 
 from sentiment_engine import analyze_news
 from datetime import date
-from database_engine import (add_to_watchlist, get_watchlist, remove_from_watchlist,
+from database_engine import (STORAGE_MODE, add_to_watchlist, get_watchlist, remove_from_watchlist,
     add_holding, update_holding, remove_holding, add_price_alert, reset_price_alert, remove_price_alert)
 from watchlist_engine import get_watchlist_overview, get_stock_quote
 from portfolio_engine import get_portfolio_overview, get_portfolio_summary, get_portfolio_allocation
@@ -1952,8 +1952,8 @@ with tabs[6]:
 
             st.warning(
                 "Multi-session forecasts are experimental. "
-                "Errors can accumulate. Forecast dates "
-                "may include exchange holidays."
+                "Errors can accumulate. Dates follow the scheduled "
+                "exchange calendar and may change if sessions are rescheduled."
             )
 
         st.divider()
@@ -2103,9 +2103,10 @@ with tabs[6]:
             )
 
             st.caption(
-                "Preliminary historical diagnostic, "
-                "not a fully independent out-of-sample "
-                "evaluation."
+                f"Forecast origins: {metrics['first_origin']} to {metrics['last_origin']}. "
+                f"{metrics['post_dataset_samples']} originated on or after the saved dataset end. "
+                "This held-out diagnostic may overlap the saved test set and is not "
+                "a fully independent prospective evaluation."
             )
 
     else:
@@ -3149,7 +3150,11 @@ if 'v6_notice' in st.session_state:
 
 with tabs[10]:
     st.subheader('Personal Watchlist')
-    st.caption('Saved locally in SQLite. Prices are latest available daily quotes.')
+    st.caption(
+        ("Saved locally in SQLite." if STORAGE_MODE == "local"
+         else "Saved in this browser session; closing the session may discard data.")
+        + " Prices are latest available daily quotes."
+    )
     if st.button(f'Add {company} to watchlist', key='v6_watch_add'):
         v6_action(add_to_watchlist, ticker, company, market)
     saved_watch = get_watchlist()
